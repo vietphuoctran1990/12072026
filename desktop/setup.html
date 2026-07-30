@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cài đặt — Quản lý nhà hàng</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #f5f4f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        color: #2c2a26;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2ded6;
+        border-radius: 16px;
+        padding: 32px;
+        width: 420px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      h1 { font-size: 1.2rem; margin: 0; text-align: center; }
+      label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+      input, select {
+        font: inherit;
+        padding: 9px 10px;
+        border: 1px solid #e2ded6;
+        border-radius: 8px;
+      }
+      button {
+        font: inherit;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        background: #d35400;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover { background: #b34700; }
+      .hint { color: #8a857b; font-size: 0.82rem; }
+    </style>
+  </head>
+  <body>
+    <form class="card" id="form">
+      <h1>🍜 Cài đặt ứng dụng</h1>
+      <label>
+        Địa chỉ server
+        <input id="serverUrl" placeholder="http://192.168.1.10:3000" required />
+        <span class="hint">Địa chỉ máy chủ quản lý nhà hàng (cài trên VPS hoặc một máy trong quán).</span>
+      </label>
+      <label>
+        Máy in hóa đơn
+        <select id="printerName">
+          <option value="">— Hỏi mỗi lần in (hộp thoại in) —</option>
+        </select>
+        <span class="hint">Chọn máy in nhiệt để in im lặng, không hiện hộp thoại.</span>
+      </label>
+      <button type="submit">Lưu và kết nối</button>
+    </form>
+    <script>
+      (async () => {
+        const config = await window.setupAPI.getConfig();
+        document.getElementById('serverUrl').value = config.serverUrl || '';
+        const select = document.getElementById('printerName');
+        try {
+          const printers = await window.setupAPI.listPrinters();
+          for (const name of printers) {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            if (name === config.printerName) option.selected = true;
+            select.appendChild(option);
+          }
+        } catch {}
+        document.getElementById('form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await window.setupAPI.saveConfig({
+            serverUrl: document.getElementById('serverUrl').value.trim().replace(/\/$/, ''),
+            printerName: select.value,
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
