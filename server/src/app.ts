@@ -26,7 +26,7 @@ export interface BuildAppOptions {
 export async function buildApp(opts: BuildAppOptions = {}) {
   const app = Fastify({ logger: opts.logger ?? false });
 
-  const dbPath = opts.dbPath ?? process.env.DB_PATH ?? path.join(__dirname, '../../data/restaurant.db');
+  const dbPath = opts.dbPath ?? process.env.DB_PATH ?? path.join(__dirname, '../data/restaurant.db');
   const { db, sqlite } = createDb(dbPath);
   seedIfEmpty(db);
   app.decorate('db', db);
